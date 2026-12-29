@@ -18,7 +18,7 @@ this can be either a `MyErrorSet` or `Text`
 
 this is too unflexible: act differently according to the err type:
 
-```cpp
+```zig
 canFail() catch |err| {
     if (err == Some.Error) {
 
@@ -26,10 +26,32 @@ canFail() catch |err| {
 };
 ```
 
-### try
+## try
 
 `try canFail();` is `canFail() catch |err| return err;`
 
 **notice** `return` is for the caller of `try` so if `canFail()` fails the **Outer Function** returns the same error value at once.
 
 
+### error `errdefer`
+
+error -> a block may exit in multiple places.
+
+`errdefer`: called only when `try` returns with an error.
+
+```zig
+{
+    errdefer cleanup();     // only execute when error.
+    try canfail();
+}
+```
+
+## error variation of `if`
+
+```zig
+if (foo) |value| {
+    // foo is NOT an error and |value| captures the non-error value of foo
+} else |err| {
+    // foo IS an error and |err| captures the error value of foo
+}
+```

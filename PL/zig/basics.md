@@ -1,6 +1,6 @@
 # zig basics
 
-```c
+```zig
 const std = @import("std");
 pub fn main() void {
     std.debug.print("Hello world\n", .{});
@@ -14,7 +14,7 @@ return val == represented code; Must be a constant because comptime
 
 ## vars consts assignments
 
-```cpp
+```zig
 var n: u8 = 50;
 n = n + 5; //similar to c
 const pi: u32 = 314159;
@@ -29,7 +29,7 @@ const pi: u32 = 314159;
 
 ### arrays
 
-```cpp
+```zig
 var foo [3]u32 = [3]u32{42, 108, 5423};
 var foo = [_]u32{42, 108, 5423};        // let zig detect the len
 const len = foo.len;
