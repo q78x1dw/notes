@@ -11,6 +11,12 @@ a value which could either be a regular value OR an error from a set.
 
 `var text: MyErrorSet!Text = getText("foo.txt");`
 this can be either a `MyErrorSet` or `Text`
+> notice: `ErrorType!RegularValueType`. Do not swap the 2 types!
+
+> `void` can form a error union!
+> ```zig
+> fn getTripTo(self: *Notebook, trip: []?TripItem, dest: *Place) TripError!void;
+> ```
 
 ## catch
 

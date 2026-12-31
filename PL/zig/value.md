@@ -6,7 +6,18 @@ n = n + 5; //similar to c
 const pi: u32 = 314159;
 ```
 
-## `@intcast`
+## integer
+- `const a6: u16='\u{0041}';` unicode codepoint
+- `const t1: u16='14_689_520';` underscore as a separator
+- `const t1: u16='0xe0_24_f0';`
+
+## floats
+ieee-754 FP numbers.
+only `f16` `f32` `f64` `f80` `f128` 
+
+zig DN have implicit type casts. so `var foo: u16 = 49876; var bar: f16 = foo;` is an error because f16 can't represent 49876;
+
+## type casts & conversions
 `const i_u32: u32 = @intcast(i);`
 
 
@@ -24,11 +35,35 @@ const len = foo.len;
 **comptime** array concatenate: `const c = a ++ b ++ [_]u8{5}`
 repeat: `[len]u8 = std.simd.repeat(len, [_]u8{1,0,0,1});` repeat 2nd arg to the desired length
 
+### `@splat`
+`entries: [place_count]?NoteBookEntry = @splat(null);` init with `null`.
+
+### slices
+
+dynamically point to a start item and provide a length.  useful when passing an array as a function arg?
+
+stored as a pointer and a length.
+
+```zig
+const foo = digits[x..y];       // is {x, x+1, x+2, ..., y-1};
+// excludes the end `y`
+const foo = digits[0..];        // is {0, 1, 2, 3, ....};
+```
+type name is `varname: []u8`
+
+> **notice**
+> in zig: `[number]int` is a array, `[_]int` is a array (omitted length)
+> and `[]int` is a SLICE.
+
+
 ## string
 
 like c strings. `const foo = "Hello"` almost same as `const foo = [_]u8{'H', 'e', 'l', 'l', 'o' };`
 
 could be indexed concatenated.
+
+### string + pointer
+`const zen12: *const [21]u8 = "Memory is a resource.";` is equivalent to?
 
 ### multi-line str
 
@@ -44,6 +79,15 @@ const test =        // no `""` surrounded
 `std.debug.print("{} {} {}\n", .{n, pi, negative_eleven });`
 param 2 -> anonymous list literal
 
+
+### slice of string
+`var foo: []const u8 = "foobar"[0..3];`
+    - `foo` is a slice that is by itself mutable
+    - `foo` stores read-only reference of the "foobar" str.
+        - "foobar" is a string literal so use `[]const`!
+
+a "string" in zig is a slice `[]const u8`;
+many-item pointers could be converted to a str as long as it is converted to a SLICE.
 
 ## enum
 like error sets. `const Fruit = enum{ apple, pear, orange };`
@@ -64,28 +108,43 @@ A `struct` type exists as an constant val in zig. *graceful*
 
 structs could be passed as a value. like c.
 
-
-## Pointers!
+## union
 
 ```zig
-const num1_pointer: *u8 = &num1     // declaration
-num2 = bar.*;                       // dereference is different from C.
+const Foo = union {
+    small: u8,
+    medium: u32,
+    large: u64
+};
 ```
+similar to `struct`
 
-### `const`
+### tagged union
+store an enum value of *which field is active*
 
-|zig                    |C                      | meaning
-|---------------        |---------------        |-----------
-|`var a: *u8`           |`u8_t *a`              | 0=rw, *=rw
-|`var a: *const u8`     |`u8_t *const a`        | 0=rw, *=r
-|`const a: *const u8`   |`u8_t const *const a`  | 0=r, *=r
+```zig
 
+const FooTag = enum{ small, medium, large };
 
-### pointers of `struct`
+const Foo = union(FooTag) {
+    small: u8,
+    medium: u32,
+    large: u64,
+};
+// and use
+var f = Foo{ .small = 10 };
 
-pointers needn't to be dereferenced first before accessing the struct's filds. 
-`pv.x` == `pv->x` in C == `pv.*.x`
+switch (f) {        // f is treated like an enum so no need to 'else' here
+    .small => |my_small| do_something(my_small),
+    .medium => |my_medium| do_something(my_medium),
+    .large => |my_large| do_something(my_large),
+}
+```
+and the separated enum could be omitted by an 1-line expr:
+`const Foo= union(enum){ small:u8, medium:u32, large:u64 };`
 
+### method
+union is also a namespace and can have member funcs!
 
 ## optional value
 
