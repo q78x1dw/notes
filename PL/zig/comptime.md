@@ -16,3 +16,25 @@ comptime var bar2 = 5;  // ok. this is a comptime variable
 enforce that the argument passed to the function must be known at comptime.
 
 `std.debug.print`: `fn print(comptime fmt: []const u8, args: anytype) void`
+
+### passing a type to a function
+
+**this is used to provide e.g. generic types**
+type is only avaliable at compime. so need to write`comptime`
+
+like generic types in c++, multiple copies of object code dealing with the different types are generated
+
+### `anytype`
+use with comptime type arguments. `anytype` -> the type is automatically deducted at comptime. a placeholder.
+
+
+## `inline` loops
+this is like a `for` but it will be expanded at comptime.
+- `inline for`
+- `inline while`
+
+## comptime before any expression
+- `comptime llama();`
+- `bar = comptime baz();`
+- `comptime { bar = baz + diff(); llama(bar);}`
+- `var llama = comptime bar: { const baz = diff() + bonk(); break :bar baz;}`

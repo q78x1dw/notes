@@ -10,5 +10,8 @@ pub fn main() void {
 `@import`
 return val == represented code; Must be a constant because comptime
 
+## quoted identifiers
+`@"quoted ident"`
+`const 55_rows: i32 = 55;`      -> wrong;
 
-
+`const @"55_rows": i32 = 55;`   -> true;

@@ -26,7 +26,8 @@ they are built-in to the language itself and provide something like a language k
 
 ### type Casting operations
 - `@backingInt()` get intvalue from a enum value.
-- `@intCast(int) int`
+- `@intCast(anytype) anytype`
+- `@ptrCast(anytype) anytype`
 
 ### math operations
 *maybe those functions are usually implemented in modern cpus*
